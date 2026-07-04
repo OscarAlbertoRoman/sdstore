@@ -1,0 +1,23 @@
+[
+  {
+    "id": "t-1",
+    "autorNombre": "Micaela Fernández",
+    "autorCargo": "Diseñadora freelance",
+    "contenido": "Compré el kit de iconos y en menos de un minuto ya lo tenía en Figma. La calidad es excelente y el soporte respondió rapidísimo.",
+    "puntuacion": 5
+  },
+  {
+    "id": "t-2",
+    "autorNombre": "Lucas Guerrero",
+    "autorCargo": "Fundador de una agencia de marketing",
+    "contenido": "El calendario de contenido nos ahorró horas de planificación. Ya lo usamos con todos nuestros clientes.",
+    "puntuacion": 5
+  },
+  {
+    "id": "t-3",
+    "autorNombre": "Valentina Ríos",
+    "autorCargo": "Product Manager",
+    "contenido": "El boilerplate de SaaS es justo lo que necesitaba para validar una idea rápido. Documentación clarísima.",
+    "puntuacion": 4.5
+  }
+]

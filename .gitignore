@@ -32,9 +32,17 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
+
+# datos generados en desarrollo local (no son seed, son estado de runtime)
+/data/orders.json
+/data/customers.json
+/data/reviews.json
+/data/newsletter.json
+/data/contact-messages.json
 
 # typescript
 *.tsbuildinfo

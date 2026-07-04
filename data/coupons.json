@@ -1,0 +1,12 @@
+[
+  {
+    "id": "c-bienvenido10",
+    "codigo": "BIENVENIDO10",
+    "tipo": "porcentaje",
+    "valor": 10,
+    "activo": true,
+    "usosMaximos": 500,
+    "usosRealizados": 0,
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  }
+]

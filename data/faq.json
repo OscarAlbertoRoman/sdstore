@@ -1,0 +1,27 @@
+[
+  {
+    "id": "f-1",
+    "pregunta": "¿Cómo recibo el producto después de comprar?",
+    "respuesta": "Apenas Mercado Pago confirma el pago, te enviamos un email con el enlace de descarga y además queda disponible en la página de éxito de la compra."
+  },
+  {
+    "id": "f-2",
+    "pregunta": "¿Qué métodos de pago aceptan?",
+    "respuesta": "Todos los que ofrece Mercado Pago: tarjetas de crédito y débito, efectivo en puntos de pago y saldo en cuenta, según tu país."
+  },
+  {
+    "id": "f-3",
+    "pregunta": "¿El enlace de descarga tiene vencimiento?",
+    "respuesta": "El enlace queda disponible por tiempo limitado y con un número máximo de usos por seguridad. Si se te vence, escribinos y te lo reenviamos sin costo."
+  },
+  {
+    "id": "f-4",
+    "pregunta": "¿Puedo usar los productos en proyectos comerciales?",
+    "respuesta": "Sí, todos nuestros productos digitales incluyen licencia de uso comercial para tus propios proyectos o los de tus clientes."
+  },
+  {
+    "id": "f-5",
+    "pregunta": "¿Ofrecen reembolsos?",
+    "respuesta": "Al ser productos digitales de entrega inmediata no se aceptan devoluciones, salvo error nuestro en el archivo entregado."
+  }
+]
