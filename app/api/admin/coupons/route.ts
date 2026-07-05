@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { withErrorHandling } from "@/lib/api-utils";
 import { requireAdminOrResponse } from "@/lib/auth";
 import { createCoupon, getAllCoupons } from "@/lib/data/coupons";
 import type { Cupon } from "@/lib/types";
@@ -14,15 +15,15 @@ const schema = z.object({
   productosAplicables: z.array(z.string()).optional(),
 });
 
-export async function GET() {
+export const GET = withErrorHandling(async () => {
   const unauthorized = await requireAdminOrResponse();
   if (unauthorized) return unauthorized;
 
   const cupones = await getAllCoupons();
   return NextResponse.json({ cupones });
-}
+});
 
-export async function POST(req: NextRequest) {
+export const POST = withErrorHandling(async (req: NextRequest) => {
   const unauthorized = await requireAdminOrResponse();
   if (unauthorized) return unauthorized;
 
@@ -46,4 +47,4 @@ export async function POST(req: NextRequest) {
 
   await createCoupon(cupon);
   return NextResponse.json({ cupon }, { status: 201 });
-}
+});

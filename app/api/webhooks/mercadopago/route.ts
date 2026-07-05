@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { WebhookSignatureValidator, InvalidWebhookSignatureError } from "mercadopago";
+import { withErrorHandling } from "@/lib/api-utils";
 import { crearTokensDescarga } from "@/lib/downloads";
 import { registerCouponUse } from "@/lib/data/coupons";
 import { upsertCustomerAfterPurchase } from "@/lib/data/customers";
@@ -25,7 +26,7 @@ function mapEstadoPago(status: string | undefined): EstadoOrden {
   }
 }
 
-export async function POST(req: NextRequest) {
+export const POST = withErrorHandling(async (req: NextRequest) => {
   const url = new URL(req.url);
   const dataId = url.searchParams.get("data.id") ?? url.searchParams.get("id");
   const type = url.searchParams.get("type") ?? url.searchParams.get("topic");
@@ -130,4 +131,4 @@ export async function POST(req: NextRequest) {
   }
 
   return NextResponse.json({ received: true });
-}
+});

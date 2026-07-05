@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { withErrorHandling } from "@/lib/api-utils";
 import { calcularDescuento, getCouponByCode, isCouponValid } from "@/lib/data/coupons";
 import { getClientIp, rateLimit } from "@/lib/security";
 
 const schema = z.object({ codigo: z.string().min(1).max(50), subtotal: z.number().min(0) });
 
-export async function POST(req: NextRequest) {
+export const POST = withErrorHandling(async (req: NextRequest) => {
   if (!rateLimit(`cupon:${getClientIp(req)}`, 20, 60_000)) {
     return NextResponse.json({ error: "Demasiadas solicitudes, probá más tarde." }, { status: 429 });
   }
@@ -22,4 +23,4 @@ export async function POST(req: NextRequest) {
 
   const descuento = calcularDescuento(cupon, parsed.data.subtotal);
   return NextResponse.json({ valido: true, descuento, codigo: cupon.codigo });
-}
+});

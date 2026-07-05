@@ -1,5 +1,6 @@
 import { Readable } from "node:stream";
 import { NextRequest, NextResponse } from "next/server";
+import { withErrorHandling } from "@/lib/api-utils";
 import { tokenEsValido } from "@/lib/downloads";
 import { findDownloadToken, registerDownloadUse } from "@/lib/data/orders";
 import { getProductById } from "@/lib/data/products";
@@ -10,7 +11,7 @@ interface RouteParams {
   params: Promise<{ token: string }>;
 }
 
-export async function GET(req: NextRequest, { params }: RouteParams) {
+export const GET = withErrorHandling(async (req: NextRequest, { params }: RouteParams) => {
   if (!rateLimit(`download:${getClientIp(req)}`, 20, 60_000)) {
     return NextResponse.json({ error: "Demasiadas solicitudes, probá más tarde." }, { status: 429 });
   }
@@ -52,4 +53,4 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
     console.error("Error descargando archivo de Drive", err);
     return NextResponse.json({ error: "No se pudo generar la descarga. Contactanos por soporte." }, { status: 502 });
   }
-}
+});

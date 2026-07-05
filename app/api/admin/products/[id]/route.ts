@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { withErrorHandling } from "@/lib/api-utils";
 import { requireAdminOrResponse } from "@/lib/auth";
 import { deleteProduct, getProductById, updateProduct } from "@/lib/data/products";
 
@@ -33,7 +34,7 @@ interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-export async function GET(_req: NextRequest, { params }: RouteParams) {
+export const GET = withErrorHandling(async (_req: NextRequest, { params }: RouteParams) => {
   const unauthorized = await requireAdminOrResponse();
   if (unauthorized) return unauthorized;
 
@@ -41,9 +42,9 @@ export async function GET(_req: NextRequest, { params }: RouteParams) {
   const producto = await getProductById(id);
   if (!producto) return NextResponse.json({ error: "Producto no encontrado." }, { status: 404 });
   return NextResponse.json({ producto });
-}
+});
 
-export async function PATCH(req: NextRequest, { params }: RouteParams) {
+export const PATCH = withErrorHandling(async (req: NextRequest, { params }: RouteParams) => {
   const unauthorized = await requireAdminOrResponse();
   if (unauthorized) return unauthorized;
 
@@ -62,13 +63,13 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
   });
   if (!producto) return NextResponse.json({ error: "Producto no encontrado." }, { status: 404 });
   return NextResponse.json({ producto });
-}
+});
 
-export async function DELETE(_req: NextRequest, { params }: RouteParams) {
+export const DELETE = withErrorHandling(async (_req: NextRequest, { params }: RouteParams) => {
   const unauthorized = await requireAdminOrResponse();
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
   await deleteProduct(id);
   return NextResponse.json({ ok: true });
-}
+});

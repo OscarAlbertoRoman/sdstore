@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { withErrorHandling } from "@/lib/api-utils";
 import { createReview } from "@/lib/data/reviews";
 import { getProductById } from "@/lib/data/products";
 import { getClientIp, rateLimit, sanitizeText } from "@/lib/security";
@@ -11,7 +12,7 @@ const schema = z.object({
   comentario: z.string().min(5).max(1000),
 });
 
-export async function POST(req: NextRequest) {
+export const POST = withErrorHandling(async (req: NextRequest) => {
   if (!rateLimit(`reviews:${getClientIp(req)}`, 5, 60_000)) {
     return NextResponse.json({ error: "Demasiadas solicitudes, probá más tarde." }, { status: 429 });
   }
@@ -37,4 +38,4 @@ export async function POST(req: NextRequest) {
   });
 
   return NextResponse.json({ ok: true });
-}
+});

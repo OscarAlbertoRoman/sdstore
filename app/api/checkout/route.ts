@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { withErrorHandling } from "@/lib/api-utils";
 import { calcularDescuento, getCouponByCode, isCouponValid } from "@/lib/data/coupons";
 import { createOrder, updateOrder } from "@/lib/data/orders";
 import { getProductById } from "@/lib/data/products";
@@ -15,7 +16,7 @@ const schema = z.object({
   cuponCodigo: z.string().max(50).optional(),
 });
 
-export async function POST(req: NextRequest) {
+export const POST = withErrorHandling(async (req: NextRequest) => {
   if (!rateLimit(`checkout:${getClientIp(req)}`, 10, 60_000)) {
     return NextResponse.json({ error: "Demasiadas solicitudes, probá más tarde." }, { status: 429 });
   }
@@ -78,4 +79,4 @@ export async function POST(req: NextRequest) {
     console.error("Error creando preferencia de Mercado Pago", err);
     return NextResponse.json({ error: "No se pudo iniciar el pago. Probá de nuevo." }, { status: 502 });
   }
-}
+});

@@ -16,7 +16,16 @@ async function readLocal<T>(collection: string, fallback: T): Promise<T> {
     return JSON.parse(raw) as T;
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === "ENOENT") {
-      await writeLocal(collection, fallback);
+      // Intenta crear el archivo con el valor por defecto (comportamiento normal
+      // en desarrollo local). Si el filesystem es de solo lectura (ej. Vercel sin
+      // BLOB_READ_WRITE_TOKEN configurado), no hace fallar la lectura por eso:
+      // simplemente devuelve el valor por defecto en memoria para esta request.
+      await writeLocal(collection, fallback).catch((writeErr) => {
+        console.warn(
+          `No se pudo crear data/${collection}.json (¿filesystem de solo lectura? configurá Vercel Blob):`,
+          writeErr
+        );
+      });
       return fallback;
     }
     throw err;

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { withErrorHandling } from "@/lib/api-utils";
 import { requireAdminOrResponse } from "@/lib/auth";
 import { createProduct, getAllProducts } from "@/lib/data/products";
 import type { Product } from "@/lib/types";
@@ -29,15 +30,15 @@ const productSchema = z.object({
   activo: z.boolean().default(true),
 });
 
-export async function GET() {
+export const GET = withErrorHandling(async () => {
   const unauthorized = await requireAdminOrResponse();
   if (unauthorized) return unauthorized;
 
   const productos = await getAllProducts();
   return NextResponse.json({ productos });
-}
+});
 
-export async function POST(req: NextRequest) {
+export const POST = withErrorHandling(async (req: NextRequest) => {
   const unauthorized = await requireAdminOrResponse();
   if (unauthorized) return unauthorized;
 
@@ -61,4 +62,4 @@ export async function POST(req: NextRequest) {
 
   await createProduct(producto);
   return NextResponse.json({ producto }, { status: 201 });
-}
+});

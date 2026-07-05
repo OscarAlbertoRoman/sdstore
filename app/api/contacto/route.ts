@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { withErrorHandling } from "@/lib/api-utils";
 import { addMensajeContacto } from "@/lib/data/site-content";
 import { enviarNotificacionContacto } from "@/lib/email/resend";
 import { getClientIp, rateLimit, sanitizeText } from "@/lib/security";
@@ -10,7 +11,7 @@ const schema = z.object({
   mensaje: z.string().min(10).max(2000),
 });
 
-export async function POST(req: NextRequest) {
+export const POST = withErrorHandling(async (req: NextRequest) => {
   if (!rateLimit(`contacto:${getClientIp(req)}`, 5, 60_000)) {
     return NextResponse.json({ error: "Demasiadas solicitudes, probá más tarde." }, { status: 429 });
   }
@@ -36,4 +37,4 @@ export async function POST(req: NextRequest) {
   );
 
   return NextResponse.json({ ok: true });
-}
+});

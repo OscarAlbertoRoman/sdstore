@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { withErrorHandling } from "@/lib/api-utils";
 import { requireAdminOrResponse } from "@/lib/auth";
 import { deleteCoupon, updateCoupon } from "@/lib/data/coupons";
 
@@ -17,7 +18,7 @@ interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-export async function PATCH(req: NextRequest, { params }: RouteParams) {
+export const PATCH = withErrorHandling(async (req: NextRequest, { params }: RouteParams) => {
   const unauthorized = await requireAdminOrResponse();
   if (unauthorized) return unauthorized;
 
@@ -38,13 +39,13 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
   });
   if (!cupon) return NextResponse.json({ error: "Cupón no encontrado." }, { status: 404 });
   return NextResponse.json({ cupon });
-}
+});
 
-export async function DELETE(_req: NextRequest, { params }: RouteParams) {
+export const DELETE = withErrorHandling(async (_req: NextRequest, { params }: RouteParams) => {
   const unauthorized = await requireAdminOrResponse();
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
   await deleteCoupon(id);
   return NextResponse.json({ ok: true });
-}
+});
