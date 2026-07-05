@@ -2,7 +2,12 @@ import { put, get } from "@vercel/blob";
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const useBlob = Boolean(process.env.BLOB_READ_WRITE_TOKEN) && process.env.VERCEL === "1";
+// Vercel conecta el store con un token estático (BLOB_READ_WRITE_TOKEN) o,
+// en integraciones más nuevas, con autenticación OIDC (BLOB_STORE_ID +
+// VERCEL_OIDC_TOKEN, este último inyectado en runtime). El SDK de
+// @vercel/blob detecta y usa OIDC automáticamente cuando está disponible.
+const useBlob =
+  Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID) && process.env.VERCEL === "1";
 const LOCAL_DATA_DIR = path.join(process.cwd(), "data");
 
 function blobPathnameFor(collection: string) {
