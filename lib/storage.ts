@@ -43,19 +43,41 @@ async function writeLocal<T>(collection: string, data: T): Promise<void> {
   await fs.writeFile(filePath, JSON.stringify(data, null, 2), "utf-8");
 }
 
+/**
+ * Un Blob store nuevo arranca vacío: no hay ninguna migración que copie ahí
+ * el contenido semilla (`data/products.json`, `data/coupons.json`, etc.) que
+ * sí viene commiteado en el repo. Por eso, cuando todavía no existe el blob
+ * de una colección, se usa el archivo local (bundleado en el deploy) como
+ * semilla en vez de un array vacío — y se persiste a Blob para no repetir
+ * esta lectura. Para colecciones que son puro estado de runtime (orders,
+ * customers, reviews, newsletter, contact-messages) el archivo local no
+ * existe (están en .gitignore), así que ahí sí se usa `fallback`.
+ */
+async function seedFallback<T>(collection: string, fallback: T): Promise<T> {
+  const filePath = path.join(LOCAL_DATA_DIR, `${collection}.json`);
+  try {
+    const raw = await fs.readFile(filePath, "utf-8");
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
 async function readBlob<T>(collection: string, fallback: T): Promise<T> {
   const pathname = blobPathnameFor(collection);
   try {
     const result = await get(pathname, { access: "private" });
     if (!result || !result.stream) {
-      await writeBlob(collection, fallback);
-      return fallback;
+      const seed = await seedFallback(collection, fallback);
+      await writeBlob(collection, seed);
+      return seed;
     }
     const text = await new Response(result.stream).text();
     return JSON.parse(text) as T;
   } catch {
-    await writeBlob(collection, fallback);
-    return fallback;
+    const seed = await seedFallback(collection, fallback);
+    await writeBlob(collection, seed);
+    return seed;
   }
 }
 
@@ -81,4 +103,21 @@ export async function readCollection<T>(collection: string, fallback: T): Promis
 
 export async function writeCollection<T>(collection: string, data: T): Promise<void> {
   return useBlob ? writeBlob(collection, data) : writeLocal(collection, data);
+}
+
+/**
+ * Fuerza a recargar una colección desde su archivo semilla local
+ * (`data/<collection>.json`) y sobreescribir Blob con ese contenido. Sirve
+ * para recuperarse de un Blob store que ya quedó "creado" vacío antes de que
+ * existiera la semilla automática (ver `seedFallback`), caso en el que la
+ * semilla ya no se dispara sola porque el blob deja de estar "no encontrado".
+ * No hace nada si no se está usando Blob (en local el archivo ya es la
+ * fuente de verdad).
+ */
+export async function reseedCollectionFromLocalFile(collection: string): Promise<boolean> {
+  if (!useBlob) return false;
+  const filePath = path.join(LOCAL_DATA_DIR, `${collection}.json`);
+  const raw = await fs.readFile(filePath, "utf-8");
+  await writeBlob(collection, JSON.parse(raw));
+  return true;
 }

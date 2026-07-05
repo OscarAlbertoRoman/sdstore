@@ -219,5 +219,28 @@
     "ventas": 203,
     "ratingPromedio": 4.8,
     "createdAt": "2026-02-14T10:00:00.000Z"
+  },
+  {
+    "id": "p-test-checkout",
+    "nombre": "Producto de prueba - $100",
+    "slug": "producto-de-prueba",
+    "descripcionCorta": "Producto de $100 para probar el flujo completo de compra con Mercado Pago.",
+    "descripcionCompleta": "Este producto existe solo para probar el checkout de punta a punta (pago con Mercado Pago, webhook, email de confirmación) sin arriesgar mucho dinero. La descarga no va a funcionar hasta que se configure un archivo real de Google Drive para este producto.",
+    "contenidoIncluido": ["Nada real, es solo para testing"],
+    "requisitos": [],
+    "precio": 100,
+    "categoria": "Productividad",
+    "imagen": "/products/producto-de-prueba.svg",
+    "imagenesAdicionales": [],
+    "archivoGoogleDriveId": "PLACEHOLDER_DRIVE_ID_TEST",
+    "fechaActualizacion": "2026-07-05",
+    "tamanio": "0 MB",
+    "formato": "PDF",
+    "etiquetas": ["test"],
+    "destacado": false,
+    "activo": true,
+    "ventas": 0,
+    "ratingPromedio": 0,
+    "createdAt": "2026-07-05T00:00:00.000Z"
   }
 ]

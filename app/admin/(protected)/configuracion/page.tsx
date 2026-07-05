@@ -1,4 +1,5 @@
 import { CheckCircle2, XCircle } from "lucide-react";
+import { ReseedButton } from "@/components/admin/reseed-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const integraciones = [
@@ -25,7 +26,10 @@ const integraciones = [
   },
   {
     grupo: "Vercel Blob (datos en producción)",
-    items: [{ label: "Token de lectura/escritura", env: "BLOB_READ_WRITE_TOKEN" }],
+    items: [
+      { label: "Token de lectura/escritura (o BLOB_STORE_ID si es OIDC)", env: "BLOB_READ_WRITE_TOKEN" },
+      { label: "Store ID (conexión vía OIDC)", env: "BLOB_STORE_ID" },
+    ],
   },
 ];
 
@@ -70,6 +74,20 @@ export default function AdminConfiguracionPage() {
           </CardContent>
         </Card>
       ))}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Datos de ejemplo</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
+          <p className="text-sm text-muted-foreground">
+            Si el store de Blob quedó vacío (por ejemplo, se conectó antes de que existiera este producto de
+            prueba), usá este botón para recargar productos, cupones, testimonios y FAQ desde el repositorio.
+            Sobreescribe lo que haya en Blob para esas colecciones — no toca órdenes ni clientes.
+          </p>
+          <ReseedButton />
+        </CardContent>
+      </Card>
     </div>
   );
 }
