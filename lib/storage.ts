@@ -1,4 +1,4 @@
-import { put, head } from "@vercel/blob";
+import { put, get } from "@vercel/blob";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -41,10 +41,13 @@ async function writeLocal<T>(collection: string, data: T): Promise<void> {
 async function readBlob<T>(collection: string, fallback: T): Promise<T> {
   const pathname = blobPathnameFor(collection);
   try {
-    const info = await head(pathname);
-    const res = await fetch(info.url, { cache: "no-store" });
-    if (!res.ok) return fallback;
-    return (await res.json()) as T;
+    const result = await get(pathname, { access: "private" });
+    if (!result || !result.stream) {
+      await writeBlob(collection, fallback);
+      return fallback;
+    }
+    const text = await new Response(result.stream).text();
+    return JSON.parse(text) as T;
   } catch {
     await writeBlob(collection, fallback);
     return fallback;
@@ -54,7 +57,7 @@ async function readBlob<T>(collection: string, fallback: T): Promise<T> {
 async function writeBlob<T>(collection: string, data: T): Promise<void> {
   const pathname = blobPathnameFor(collection);
   await put(pathname, JSON.stringify(data, null, 2), {
-    access: "public",
+    access: "private",
     contentType: "application/json",
     addRandomSuffix: false,
     allowOverwrite: true,
@@ -62,8 +65,10 @@ async function writeBlob<T>(collection: string, data: T): Promise<void> {
 }
 
 /**
- * Lee una colección JSON. En Vercel usa Blob Storage (el filesystem de
- * producción es de solo lectura); en local usa /data/<collection>.json.
+ * Lee una colección JSON. En Vercel usa Vercel Blob en modo **private** (los
+ * datos incluyen emails de clientes y montos de compra, así que nunca deben
+ * quedar en una URL pública) — la lectura se hace autenticada vía `get()`,
+ * nunca con la URL pública del blob. En local usa /data/<collection>.json.
  */
 export async function readCollection<T>(collection: string, fallback: T): Promise<T> {
   return useBlob ? readBlob(collection, fallback) : readLocal(collection, fallback);

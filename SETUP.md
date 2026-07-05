@@ -78,8 +78,9 @@ Como el filesystem de Vercel es de solo lectura, las colecciones JSON
 (productos, órdenes, clientes, cupones, reseñas) se guardan en Vercel Blob.
 
 1. En el dashboard de tu proyecto en Vercel: Storage → Create Database → Blob.
-2. Conectalo al proyecto; Vercel agrega `BLOB_READ_WRITE_TOKEN` automáticamente a las variables de entorno del proyecto.
-3. Si corrés `vercel dev` localmente contra Blob real, copiá ese token a tu `.env.local` también. Si no, en local se usan archivos `/data/*.json` sin necesidad de este token.
+2. En **Access**, elegí **Private** (no Public). Las colecciones que se guardan acá incluyen emails de clientes y montos de compra — con Public, cualquiera que conozca o adivine la URL del blob podría leerlas sin autenticarse. El código ya está escrito para leer/escribir en modo `private` vía el SDK (nunca con la URL pública del blob). El modo de acceso **no se puede cambiar** después de creado el store, así que revisalo antes de confirmar.
+3. Conectalo al proyecto; Vercel agrega `BLOB_READ_WRITE_TOKEN` automáticamente a las variables de entorno del proyecto.
+4. Si corrés `vercel dev` localmente contra Blob real, copiá ese token a tu `.env.local` también. Si no, en local se usan archivos `/data/*.json` sin necesidad de este token.
 
 | Variable | Descripción |
 |---|---|
